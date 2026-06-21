@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+backend/.env
+backend/hairmap.db
+recrawl_log.txt
+recrawl_err.txt

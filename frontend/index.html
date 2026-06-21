@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>가성비미용실찾기 💇 성인 커트 가격 비교</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="text/javascript"
+    src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=888qh3jrn7&submodules=geocoder">
+  </script>
+  <!-- 구글 애드센스 (발급받은 코드로 교체) -->
+  <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
+</head>
+<body>
+
+<!-- ── 헤더 ── -->
+<header class="header">
+  <div class="logo">
+    <span class="logo-icon">💇</span>
+    <span class="logo-text">가성비미용실찾기</span>
+    <span class="logo-sub">성인 커트 가격 비교</span>
+  </div>
+  <div class="search-bar">
+    <input
+      id="search-input"
+      type="text"
+      placeholder="지역명 또는 주소 검색 (예: 강남역, 홍대입구)"
+      autocomplete="off"
+    />
+    <button id="search-btn" class="btn-primary">검색</button>
+    <button id="location-btn" class="btn-secondary" title="현재 위치">📍 <span class="btn-label">내 위치</span></button>
+    <button id="suggest-btn" class="btn-suggest" title="가게 제보">✏️ <span class="btn-label">가게 제보</span></button>
+    <button id="feedback-btn" class="btn-suggest" title="피드백 보내기">💬 <span class="btn-label">피드백</span></button>
+  </div>
+</header>
+
+<!-- ── 메인 레이아웃 ── -->
+<main class="layout">
+
+  <!-- 좌측 패널 -->
+  <aside class="sidebar">
+    <div class="sidebar-handle" id="sidebar-handle">
+      <div class="handle-bar"></div>
+      <span class="handle-label">목록 접기</span>
+    </div>
+    <div class="sidebar-header">
+      <div class="service-tabs">
+        <button class="tab-btn active" data-tab="all">전체</button>
+        <button class="tab-btn" data-tab="cut">✂️ 커트</button>
+        <button class="tab-btn" data-tab="perm">💆 펌</button>
+        <button class="tab-btn" data-tab="dye">🎨 염색</button>
+      </div>
+      <div class="result-info">
+        <span id="result-count" class="result-count">주변 미용실을 검색하세요</span>
+        <span class="price-badge-info" id="avg-info"></span>
+      </div>
+      <div class="sort-bar">
+        <label>정렬:</label>
+        <select id="sort-select">
+          <option value="price">가격 낮은 순</option>
+          <option value="distance">거리 순</option>
+          <option value="name">이름 순</option>
+        </select>
+        <label class="price-filter-label">
+          <input type="checkbox" id="price-only-cb" checked />
+          가격 있는 곳만
+        </label>
+      </div>
+    </div>
+    <div id="salon-list" class="salon-list">
+      <div class="empty-state">
+        <div class="empty-icon">🗺️</div>
+        <p>지도에서 위치를 클릭하거나<br/>검색창에 지역명을 입력하세요</p>
+      </div>
+    </div>
+
+    <!-- 애드센스 배너 자리 -->
+    <!--
+    <div class="ad-slot">
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+           data-ad-slot="XXXXXXXXXX" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+    -->
+  </aside>
+
+  <!-- 우측 지도 -->
+  <div class="map-wrap">
+    <div id="map"></div>
+
+    <!-- 지도 재검색 버튼 -->
+    <button id="research-btn" class="research-btn hidden">🔍 이 지도에서 다시찾기</button>
+
+    <!-- 가격 범례 -->
+    <div class="map-legend">
+      <div class="legend-title">커트 가격</div>
+      <div class="legend-item"><span class="dot dot-cheap"></span> ~8,000원</div>
+      <div class="legend-item"><span class="dot dot-mid"></span> ~15,000원</div>
+      <div class="legend-item"><span class="dot dot-high"></span> 15,000원+</div>
+      <div class="legend-item"><span class="dot dot-unknown"></span> 미확인</div>
+    </div>
+
+    <!-- 로딩 오버레이 -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+      <div class="spinner"></div>
+      <p>미용실 정보 불러오는 중…</p>
+    </div>
+  </div>
+
+</main>
+
+<!-- ── 미용실 상세 패널 ── -->
+<div id="detail-panel" class="detail-panel hidden">
+  <button class="detail-close" id="detail-close">✕</button>
+  <div id="detail-content"></div>
+</div>
+
+<!-- ── 가격 제보 모달 ── -->
+<div id="report-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <h3>가격 제보하기</h3>
+    <p id="report-salon-name" class="modal-salon-name"></p>
+    <div class="form-group">
+      <label>메뉴명</label>
+      <input id="report-menu" type="text" placeholder="예: 남성커트, 일반커트" />
+    </div>
+    <div class="form-group">
+      <label>가격 (원)</label>
+      <input id="report-price" type="number" placeholder="예: 12000" min="3000" max="200000" step="1000" />
+    </div>
+    <div class="modal-actions">
+      <button id="report-cancel" class="btn-secondary">취소</button>
+      <button id="report-submit" class="btn-primary">제보하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── 가게 제보 모달 ── -->
+<div id="suggest-modal" class="modal-overlay hidden">
+  <div class="modal">
+
+    <!-- 폼 입력 뷰 -->
+    <div id="suggest-form-view">
+      <h3>✏️ 가게 제보하기</h3>
+      <p class="modal-desc">등록되지 않은 미용실을 알려주세요! 검토 후 반영됩니다.</p>
+      <div class="form-group">
+        <label>가게명 <span class="required">*</span></label>
+        <input id="suggest-name" type="text" placeholder="예: 홍대 가성비이발소" autocomplete="off" />
+        <div id="name-suggestions" class="name-suggestions hidden"></div>
+      </div>
+      <div class="form-group">
+        <label>주소 <span class="required">*</span></label>
+        <input id="suggest-address" type="text" placeholder="예: 서울시 마포구 홍대입구역 근처" />
+      </div>
+      <div class="form-group">
+        <label>전화번호</label>
+        <input id="suggest-phone" type="tel" placeholder="예: 02-1234-5678" />
+      </div>
+      <div class="form-group">
+        <label>성인 커트 가격 (원)</label>
+        <input id="suggest-price" type="number" placeholder="예: 9000" min="3000" max="200000" step="1000" />
+      </div>
+      <div class="form-group">
+        <label>메모</label>
+        <input id="suggest-note" type="text" placeholder="예: 예약 필요, 주차 가능 등" />
+      </div>
+      <div class="modal-actions">
+        <button id="suggest-cancel" class="btn-secondary">취소</button>
+        <button id="suggest-submit" class="btn-primary">다음 →</button>
+      </div>
+    </div>
+
+    <!-- 확인 뷰 -->
+    <div id="suggest-confirm-view" class="hidden">
+      <h3>✅ 제보하시겠습니까?</h3>
+      <p class="modal-desc">아래 정보를 확인해 주세요.</p>
+      <div class="confirm-card">
+        <div class="confirm-row"><span class="confirm-label">가게명</span><span id="confirm-name"></span></div>
+        <div class="confirm-row"><span class="confirm-label">주소</span><span id="confirm-address"></span></div>
+        <div class="confirm-row"><span class="confirm-label">전화번호</span><span id="confirm-phone"></span></div>
+        <div class="confirm-row"><span class="confirm-label">커트 가격</span><span id="confirm-price"></span></div>
+        <div class="confirm-row" id="confirm-note-row"><span class="confirm-label">메모</span><span id="confirm-note"></span></div>
+      </div>
+      <div class="modal-actions">
+        <button id="confirm-back" class="btn-secondary">← 수정하기</button>
+        <button id="confirm-final" class="btn-primary">제보하기</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── 피드백 모달 ── -->
+<div id="feedback-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <h3>💬 피드백 보내기</h3>
+    <p class="modal-desc">불편한 점이나 개선 아이디어를 알려주세요!</p>
+    <div class="form-group">
+      <label>내용 <span class="required">*</span></label>
+      <textarea id="feedback-message" rows="5" placeholder="예: 검색이 느려요, 이런 기능이 있으면 좋겠어요 등"></textarea>
+    </div>
+    <div class="form-group">
+      <label>연락처 (선택)</label>
+      <input id="feedback-contact" type="text" placeholder="답변 받고 싶으면 이메일/연락처 남겨주세요" />
+    </div>
+    <div class="modal-actions">
+      <button id="feedback-cancel" class="btn-secondary">취소</button>
+      <button id="feedback-submit" class="btn-primary">보내기</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
